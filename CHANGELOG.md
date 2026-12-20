@@ -19,6 +19,9 @@ die Versionsnummern folgen der [Semantischen Versionierung](https://semver.org/l
 
 ### Geändert
 
+- Das Planungskonzept folgt der Spezifikation 0.8.0 (v1.3): Verbindungsaufbau mit Laufzeiten und Sperre, kein Scope
+  `read:master` mehr. Warum: Die Handwerkersoftware baut diese Verbindung jetzt, und Konzept und Vertrag müssen
+  dasselbe sagen.
 - Das Review der Organisation steht auf `520efcc` von OpenGewerk/.github (OpenGewerk/.github#54), prüft neben der Sicherheit auch die Korrektheit eines Pull Requests und läuft mit Opus statt Sonnet. Warum: es hatte zwei Fehler übersehen, die CodeRabbit fand, eine nicht gehaltene Frist und eine am Telefon fehlende Spalte.
 - Das Review der Organisation steht auf `ba04843` von OpenGewerk/.github (OpenGewerk/.github#56): Pull Requests von außen bekommen jetzt einen Bericht, das Review bietet dem Agenten nur noch die erlaubten Werkzeuge an und prüft das vor dem Lauf, und Pull Requests des Coding-Agents von CodeRabbit laufen wie die eines Mitglieds, bekommen aber nie ein Approve. Warum: Seit Beginn brach das Review von außen vor seiner ersten Antwort ab, weil es bubblewrap verlangte, und Bash war dort nicht abgeschaltet.
 - Das Review der Organisation steht auf `b98002a` von OpenGewerk/.github (OpenGewerk/.github#57, OpenGewerk/.github#59, OpenGewerk/.github#60): Es checkt den Head eines Forks wieder aus, entfernt bei Pull Requests von außen jeden symbolischen Link aus dem Checkout, und Dateien des Pull Requests können Diff, Pin und Submodule nicht mehr vor ihm verbergen. Das Ergebnis zählt nur noch aus den Schlusszeilen der Antwort, sodass eine zitierte Zeile es nicht mehr auf grün kippt, und private Befunde gehen nicht mehr verloren. Warum: Seit actions/checkout v7 scheiterte jeder Pull Request aus einem Fork schon beim Checkout.
