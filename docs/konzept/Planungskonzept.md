@@ -1,6 +1,6 @@
-# OpenGewerk Kanzlei: Planungskonzept (Kanzlei-Hub für Steuerberater) · v1.2
+# OpenGewerk Kanzlei: Planungskonzept (Kanzlei-Hub für Steuerberater) · v1.3
 
-2026-09-17 · Eigenständiges Projekt, Repository `opengewerk-kanzlei` in der GitHub-Organisation `opengewerk` · v1.1 trägt den Projektnamen ein · v1.2 (18.09.2026) zieht den entschiedenen Tech-Stack, die Regel-Engine und den Stand der Spezifikation nach
+2026-09-17 · Eigenständiges Projekt, Repository `opengewerk-kanzlei` in der GitHub-Organisation `opengewerk` · v1.1 trägt den Projektnamen ein · v1.2 (18.09.2026) zieht den entschiedenen Tech-Stack, die Regel-Engine und den Stand der Spezifikation nach · v1.3 (20.12.2026) folgt der Spezifikation 0.8.0
 
 Zentrales, self-hosted System für Steuerberaterkanzleien, das beliebig viele Mandanten-Instanzen der Handwerkersoftware anbindet. Die Kanzlei arbeitet aus einer Anwendung heraus; die Daten bleiben beim Mandanten.
 
@@ -76,7 +76,7 @@ Zentrales, self-hosted System für Steuerberaterkanzleien, das beliebig viele Ma
 
 1. Mandant erzeugt in seiner Handwerkersoftware unter *Einstellungen → Steuerberater* einen Einladungscode (einmalig, 24 h gültig) und wählt die freizugebenden Scopes
 2. Kanzlei gibt Code + Mandanten-URL im Hub ein
-3. Hub tauscht Code gegen langlebigen, rotierbaren Token (OAuth 2.0 Device-/Authorization-Code-ähnlich); Token rotierbar, Ablauf bei Inaktivität; kryptografische Bindung an die Hub-Instanz (mTLS oder DPoP) nach der ersten Fassung, siehe ADR 0006 im Repo `opengewerk` ⚖
+3. Hub tauscht Code gegen ein Paar aus Zugriffs- und Erneuerungstoken (OAuth 2.0, `POST /token` der Spezifikation); der Zugriff gilt höchstens eine Stunde, die Verbindung endet nach 90 Tagen ohne Erneuerung, und legt jemand einen verbrauchten Erneuerungstoken noch einmal vor, sperrt die Instanz sie; kryptografische Bindung an die Hub-Instanz (mTLS oder DPoP) nach der ersten Fassung, siehe ADR 0006 im Repo `opengewerk` ⚖
 4. Mandant sieht in seiner Instanz: verbundene Kanzlei, Scopes, letzte Zugriffe; er kann die Verbindung jederzeit trennen
 
 ### 2.5 Scopes (vom Mandanten vergeben)
@@ -85,13 +85,16 @@ Zentrales, self-hosted System für Steuerberaterkanzleien, das beliebig viele Ma
 | --- | --- | --- |
 | `read:ledger` | Journal, Konten, Salden, OP-Listen | ja |
 | `read:documents` | Belegbilder, E-Rechnungs-XML | ja |
-| `read:master` | Stammdaten Kunden/Lieferanten/Anlagen | ja |
 | `read:periods` | Festschreibungsstatus, USt-VA-Werte | ja |
 | `write:comments` | Rückfragen und Kommentare an Belegen | ja |
 | `write:proposals` | Buchungs-/Kontierungsvorschläge (Mandant bestätigt) | optional |
 | `write:coa` | Kontenrahmen-Profil, Automatikkonten pushen | optional |
 | `write:closing` | Abschlussbuchungen direkt buchen | optional, nur Berufsträger |
 | `export:audit` | Z1-Z3/GDPdU-Export auslösen | optional |
+
+Einen Scope für Stammdaten gibt es seit der Spezifikation 0.8.0 nicht mehr, weil kein Endpunkt ihn verlangte. Name und Nummer eines Geschäftspartners stehen am offenen Posten, am Beleg steht sein Name. Braucht der Hub mehr, kommt der Scope mit seinem Endpunkt zurück.
+
+Ein Mandant kann nur vergeben, was seine Instanz schon beantwortet. Die schreibenden Scopes kommen dort mit Phase 3b, `export:audit`, sobald der Vertrag das Abholen des Exports beschreibt.
 
 ---
 
@@ -212,7 +215,7 @@ Damit der Hub funktioniert, braucht die Handwerkersoftware (Hauptplan v2) folgen
 
 - **Kanzlei-Connector-Modul**: Einstellungsseite *Steuerberater*, Einladungscode, Scope-Auswahl, verbundene Kanzleien, Zugriffslog, Trennen-Button
 - **`opengewerk-api-spec` implementieren**: Endpunkte für Journal, Konten, Salden, OP, Belege (Bild + XML), Perioden, Rückfragen, Buchungsvorschläge, Kontenrahmen-Profil, Audit-Export
-- **Webhooks**: neuer Beleg, Beleg geändert, Rückfrage beantwortet, Periode festgeschrieben
+- **Webhooks**: neuer Beleg, Beleg geändert, Rückfrage beantwortet, Vorschlag entschieden, Periode festgeschrieben, Bankumsatz ohne Beleg
 - **Rückfragen-Postfach** in der Mandanten-App (mobil beantwortbar mit Foto/Kommentar)
 - **Vorschlags-Freigabe**: Buchungs-/Kontierungsvorschläge der Kanzlei mit einem Klick bestätigen
 - Die bereits geplante **Steuerberater-Rolle** (read-only Login) bleibt als Fallback für Kanzleien ohne Hub erhalten
@@ -222,8 +225,8 @@ Damit der Hub funktioniert, braucht die Handwerkersoftware (Hauptplan v2) folgen
 ## 7. Schnittstellenvertrag `opengewerk-api-spec` (Eckpunkte)
 
 - Eigenes Repo mit OpenAPI-Definition, JSON-Schemas und Konformitätstests; SemVer; Hub und HWS deklarieren unterstützte Versionen
-- Stand 18.09.2026: Die Spezifikation steht auf 0.2.0. Pfade, Methoden und Scopes sind festgelegt, die Scopes seit 0.2.0 maschinenlesbar als OAuth-2.0-Schema mit dem Flow `clientCredentials`. Die Nutzlasten sind noch Platzhalter, die JSON-Schemas und die Konformitätstests kommen als Nächstes.
-- Ressourcen: `/periods`, `/journal`, `/accounts`, `/balances`, `/open-items`, `/documents/{id}` (Bild, XML), `/inquiries`, `/proposals`, `/coa-profile`, `/audit-export`, `/access-log`
+- Stand 20.12.2026: Die Spezifikation steht auf 0.8.0. Pfade, Scopes, Nutzlasten und der Verbindungsaufbau sind beschrieben, Konformitätstests prüfen sie gegen eine Attrappe. Offen sind zwei Punkte: wie der Hub den Export für die Betriebsprüfung abholt (OpenGewerk/opengewerk-api-spec#46), und bei den Webhooks, wie beide Seiten Adresse und Geheimnis austauschen und wie die Nutzlast aussieht (OpenGewerk/opengewerk-api-spec#25).
+- Ressourcen: `/token`, `/periods`, `/journal`, `/accounts`, `/balances`, `/open-items`, `/documents/{id}` (Bild, XML), `/inquiries`, `/proposals`, `/coa-profile`, `/audit-export`, `/access-log`
 - Paginierung, ETags/If-None-Match für effizienten Sync, Idempotenz-Keys bei schreibenden Aufrufen
 - Alle Beträge als Integer-Cent, Datumsangaben ISO 8601, Steuerschlüssel nach DATEV-Konvention (für den späteren Export)
 
@@ -277,6 +280,14 @@ Damit der Hub funktioniert, braucht die Handwerkersoftware (Hauptplan v2) folgen
 ---
 
 ## 12. Änderungsprotokoll
+
+### v1.2 → v1.3
+
+- Präzisiert: Verbindungsaufbau (2.4) mit den Laufzeiten und der Sperre, wie die Spezifikation 0.8.0 sie beschreibt
+- Entfallen: der Scope `read:master` (2.5), kein Endpunkt verlangte ihn
+- Neu: Ein Mandant vergibt nur Scopes, deren Endpunkte seine Instanz schon beantwortet (2.5)
+- Ergänzt: die Webhook-Ereignisse "Vorschlag entschieden" und "Bankumsatz ohne Beleg" (6), wie die Spezifikation sie nennt
+- Aktualisiert: Stand der Spezifikation in Abschnitt 7
 
 ### v1.1 → v1.2
 

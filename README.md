@@ -24,7 +24,7 @@ OpenGewerk Kanzlei ist ein Open-Source-Hub für Steuerberaterkanzleien, self-hos
 
 1. Der Mandant erzeugt in seiner Handwerkersoftware unter *Einstellungen → Steuerberater* einen Einladungscode (einmalig, 24 Stunden gültig) und wählt die freizugebenden Scopes.
 2. Die Kanzlei gibt Code und Mandanten-URL im Hub ein.
-3. Der Hub tauscht den Code gegen einen langlebigen, rotierbaren Token (ähnlich OAuth 2.0 Device- beziehungsweise Authorization-Code-Flow). Die kryptografische Bindung des Tokens an die Hub-Instanz über mTLS oder DPoP kommt nach der ersten Fassung; so hat es ADR 0006 im Repository `opengewerk` entschieden.
+3. Der Hub tauscht den Code nach OAuth 2.0 gegen ein Paar aus Zugriffs- und Erneuerungstoken. Der Zugriff gilt höchstens eine Stunde, und nach 90 Tagen ohne Erneuerung endet die Verbindung. Die kryptografische Bindung des Tokens an die Hub-Instanz über mTLS oder DPoP kommt nach der ersten Fassung; so hat es ADR 0006 im Repository `opengewerk` entschieden.
 4. Der Mandant sieht in seiner Instanz die verbundene Kanzlei, die Scopes und die letzten Zugriffe und kann die Verbindung jederzeit trennen.
 
 Welche Scopes es gibt und was sie umfassen, steht in [`docs/konzept/Planungskonzept.md`](docs/konzept/Planungskonzept.md), Abschnitt 2.5, und in der Spezifikation unter [`opengewerk-api-spec`](https://github.com/OpenGewerk/opengewerk-api-spec).
