@@ -19,6 +19,10 @@ die Versionsnummern folgen der [Semantischen Versionierung](https://semver.org/l
 
 ### Geändert
 
+- Dependabot schlägt neue Fassungen der Actions in den Workflows vor, einmal in der Woche, und hebt die Schritte von
+  `github/codeql-action` dabei zusammen in einem Pull Request an. Warum: `init` und `analyze` müssen dieselbe
+  Fassung haben, sonst bricht die Analyse ab. In OpenGewerk/.github hatte Dependabot für jeden der beiden Schritte
+  einen eigenen Pull Request geöffnet, und beide blieben rot (OpenGewerk/.github#79, OpenGewerk/.github#80).
 - Das Planungskonzept folgt der Spezifikation 0.8.0 (v1.3): Verbindungsaufbau mit Laufzeiten und Sperre, kein Scope
   `read:master` mehr. Warum: Die Handwerkersoftware baut diese Verbindung jetzt, und Konzept und Vertrag müssen
   dasselbe sagen.
