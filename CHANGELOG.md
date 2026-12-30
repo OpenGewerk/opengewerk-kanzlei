@@ -19,6 +19,10 @@ die Versionsnummern folgen der [Semantischen Versionierung](https://semver.org/l
 
 ### Geändert
 
+- CodeRabbit prüft Pull Requests von Dependabot nicht mehr von selbst (`.coderabbit.yaml`).
+  Warum: Ein Versionssprung bringt ihm nichts zu prüfen und belegt nur sein Kontingent; bisher
+  hat es Bots von sich aus ausgelassen, seit Ende Dezember nicht mehr. Die CI und das
+  Security-Review vor dem Merge bleiben.
 - Dependabot schlägt neue Fassungen der Actions in den Workflows vor, einmal in der Woche, und hebt die Schritte von
   `github/codeql-action` dabei zusammen in einem Pull Request an. Warum: `init` und `analyze` müssen dieselbe
   Fassung haben, sonst bricht die Analyse ab. In OpenGewerk/.github hatte Dependabot für jeden der beiden Schritte
